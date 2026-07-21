@@ -1,0 +1,36 @@
+{
+  "logPath": "./.tmp/cli-calls.jsonl",
+  "unmockedExit": 127,
+  "commands": {
+    "git": {
+      "responses": [
+        {
+          "when": { "argsMatch": "^log" },
+          "stdout": "a1b2c3d  Add mock support (Jane Dev)\nd4e5f6a  Initial commit (Jane Dev)\n",
+          "exit": 0
+        },
+        {
+          "when": { "argsMatch": "^push" },
+          "stderr": "mockcli: refusing to push in eval mode\n",
+          "exit": 1
+        },
+        {
+          "when": { "argsMatch": "^status" },
+          "stdout": "On branch main\nnothing to commit, working tree clean\n",
+          "exit": 0
+        }
+      ],
+      "default": { "stdout": "", "exit": 0 }
+    },
+    "gh": {
+      "responses": [
+        {
+          "when": { "argsMatch": "^pr list" },
+          "stdout": "#12  Add feature X  OPEN\n#9   Fix flaky test  OPEN\n",
+          "exit": 0
+        }
+      ],
+      "default": { "stdout": "{}\n", "exit": 0 }
+    }
+  }
+}

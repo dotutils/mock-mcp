@@ -1,0 +1,36 @@
+{
+  "logPath": "./.tmp/gh-calls.jsonl",
+  "unmockedExit": 127,
+  "commands": {
+    "gh": {
+      "responses": [
+        {
+          "when": { "argsMatch": "^auth status" },
+          "stdout": "github.com\n  \u2713 Logged in to github.com account octocat (keyring)\n  - Active account: true\n  - Token scopes: 'repo', 'read:org'\n",
+          "exit": 0
+        },
+        {
+          "when": { "argsMatch": "^pr list" },
+          "stdout": "#4200  Add retry logic     feature/retry  OPEN\n#4207  Bump dependencies   chore/deps     OPEN\n",
+          "exit": 0
+        },
+        {
+          "when": { "argsMatch": "^issue list" },
+          "stdout": "#101  Fix typo in README     good first issue\n#102  Add --version flag      good first issue\n",
+          "exit": 0
+        },
+        {
+          "when": { "argsMatch": "^pr create" },
+          "stdout": "https://github.com/octo-org/octo-repo/pull/4242\n",
+          "exit": 0
+        },
+        {
+          "when": { "argsMatch": "^pr merge" },
+          "stderr": "gh: refusing to merge a pull request in eval mode\n",
+          "exit": 1
+        }
+      ],
+      "default": { "stdout": "", "exit": 0 }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RecordReplayModes</AssemblyName>
+    <RootNamespace>RecordReplayModes</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MockMcp.Core\MockMcp.Core.csproj" />
+    <ProjectReference Include="..\..\src\MockMcp.Assertions\MockMcp.Assertions.csproj" />
+    <!-- Build-only: ensures the server + proxy executables exist before the sample runs. -->
+    <ProjectReference Include="..\..\src\MockMcp.Server\MockMcp.Server.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\MockMcp.Proxy\MockMcp.Proxy.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

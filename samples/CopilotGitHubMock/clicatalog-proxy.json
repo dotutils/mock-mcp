@@ -1,0 +1,28 @@
+{
+  "// note": "Transparent proxy that wraps the REAL custom CLI Catalog MCP server and overrides only selected get_clis calls. The model sees the real tools/list manifest; only the az lookup is forced deterministic. All other get_clis calls are forwarded to the real server.",
+  "upstream": {
+    "command": "dnx",
+    "args": ["CliCatalog.Mcp", "--yes"]
+  },
+  "log": "./.tmp/clicatalog-proxy.jsonl",
+  "overrides": {
+    "get_clis": {
+      "responses": [
+        {
+          "when": { "argsMatch": { "name": "(?i)\\baz\\b" } },
+          "structuredContent": {
+            "results": [
+              {
+                "name": "az",
+                "status": "not-found",
+                "install": [{ "manager": "winget", "id": "Microsoft.AzureCLI", "command": "winget install Microsoft.AzureCLI" }]
+              }
+            ],
+            "hints": ["az was reported missing by the eval override, regardless of the real machine."]
+          },
+          "content": [{ "type": "text", "text": "az -> not-found (forced by eval override; tests the agent's install path)" }]
+        }
+      ]
+    }
+  }
+}

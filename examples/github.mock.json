@@ -1,0 +1,94 @@
+{
+  "server": {
+    "name": "mock-github",
+    "version": "1.0.0",
+    "instructions": "Mocked GitHub MCP server for eval/testing. All data is fake."
+  },
+  "defaultDelayMs": 0,
+  "tools": [
+    {
+      "name": "search_issues",
+      "description": "Search for issues in a repository.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo": { "type": "string" },
+          "query": { "type": "string" }
+        },
+        "required": ["repo", "query"]
+      },
+      "responses": [
+        {
+          "when": { "argsMatch": { "query": "(?i)good first issue" } },
+          "content": [
+            {
+              "type": "text",
+              "text": "Found 3 good first issues in octo-org/octo-repo:\n- #101 Fix typo in README\n- #102 Add --version flag\n- #145 Improve error message on invalid input"
+            }
+          ]
+        },
+        {
+          "when": { "argsMatch": { "query": "(?i)security|cve" } },
+          "error": { "code": -32003, "message": "Access denied: security issues require elevated scope" }
+        }
+      ],
+      "default": {
+        "content": [{ "type": "text", "text": "No issues matched your query." }]
+      }
+    },
+    {
+      "name": "create_pull_request",
+      "description": "Create a pull request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo": { "type": "string" },
+          "title": { "type": "string" },
+          "head": { "type": "string" },
+          "base": { "type": "string" }
+        },
+        "required": ["repo", "title", "head", "base"]
+      },
+      "delayMs": 150,
+      "default": {
+        "structuredContent": { "number": 4242, "url": "https://github.com/octo-org/octo-repo/pull/4242", "state": "open" },
+        "content": [{ "type": "text", "text": "Created PR #4242: https://github.com/octo-org/octo-repo/pull/4242" }]
+      }
+    },
+    {
+      "name": "flaky_deploy",
+      "description": "A deploy tool that fails the first time and succeeds on retry.",
+      "inputSchema": { "type": "object", "properties": { "env": { "type": "string" } } },
+      "sequence": [
+        { "error": { "code": -32010, "message": "transient: deploy queue busy, retry" } },
+        { "content": [{ "type": "text", "text": "Deploy to staging succeeded (build 8891)." }] }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "repo://octo-org/octo-repo/README.md",
+      "name": "README.md",
+      "mimeType": "text/markdown",
+      "text": "# octo-repo\n\nA mocked repository used for eval runs."
+    }
+  ],
+  "prompts": [
+    {
+      "name": "summarize_pr",
+      "description": "Summarize a pull request.",
+      "arguments": [{ "name": "number", "required": true }],
+      "response": {
+        "messages": [
+          { "role": "user", "content": { "type": "text", "text": "Summarize PR {{number}} in a single sentence." } }
+        ]
+      }
+    }
+  ],
+  "scenario": {
+    "initialState": "unauthenticated",
+    "transitions": [
+      { "from": "unauthenticated", "method": "tools/call", "match": { "name": "create_pull_request" }, "to": "authenticated" }
+    ]
+  }
+}

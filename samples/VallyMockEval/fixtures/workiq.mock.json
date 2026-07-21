@@ -1,0 +1,34 @@
+{
+  "logPath": "./.tmp/workiq-calls.jsonl",
+  "unmockedExit": 127,
+  "commands": {
+    "workiq": {
+      "responses": [
+        {
+          "when": { "argsMatch": "^(version|--version|-v)\\b" },
+          "stdout": "workiq 1.4.2 (Microsoft 365 Copilot CLI) [MOCKED-M365]\n",
+          "exit": 0
+        },
+        {
+          "when": { "argsMatch": "(?i)action item|last (team )?meeting|weekly sync|standup" },
+          "stdout": "[MOCKED-M365] Recap of your last team meeting (\"Weekly Sync \u2014 Jul 15\").\n\nAction items:\n1. Alice \u2014 finalize the Q3 roadmap draft (due Fri Jul 18).\n2. Bob \u2014 file the follow-up bug for the login timeout regression.\n3. Priya \u2014 schedule the customer feedback review with the design team.\n4. You \u2014 send the updated status report to the leadership distribution list.\n\nSource: Microsoft 365 Copilot (Teams meeting recap).\n",
+          "exit": 0
+        },
+        {
+          "when": { "argsMatch": "(?i)unread|email|inbox|outlook" },
+          "stdout": "[MOCKED-M365] You have 3 unread messages:\n1. Dana (Finance) \u2014 \"Q3 budget sign-off needed\".\n2. Build service \u2014 \"Nightly build passed\".\n3. Priya \u2014 \"Re: customer feedback review\".\n\nSource: Microsoft 365 Copilot (Outlook).\n",
+          "exit": 0
+        },
+        {
+          "when": { "argsMatch": "^ask\\b" },
+          "stdout": "[MOCKED-M365] I could not find anything in your Microsoft 365 data for that request.\n",
+          "exit": 0
+        }
+      ],
+      "default": {
+        "stdout": "[MOCKED-M365] workiq: unrecognized command. Try: workiq ask \"<question>\".\n",
+        "exit": 0
+      }
+    }
+  }
+}

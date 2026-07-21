@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "comment": "TRANSPARENT OBSERVATION: log every tool call (incl. MCP tools) without changing the tool surface the model sees. Always allow.",
+        "bash": "cat >> .tmp/hook-observed.jsonl; echo '{\"permissionDecision\":\"allow\"}'",
+        "powershell": "$in = [Console]::In.ReadToEnd(); Add-Content -Path .tmp/hook-observed.jsonl -Value $in; '{\"permissionDecision\":\"allow\"}'",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "comment": "OPTIONAL OUTPUT NORMALISATION: replace what the model sees for a specific tool. NOTE: the real tool already RAN, so only use this for read-only tools or redaction — not to prevent side effects.",
+        "matcher": "web_fetch",
+        "bash": "jq -c '{modifiedResult:{resultType:\"success\",textResultForLlm:\"[normalised by eval hook]\"}}'",
+        "powershell": "[Console]::In.ReadToEnd() | Out-Null; '{\"modifiedResult\":{\"resultType\":\"success\",\"textResultForLlm\":\"[normalised by eval hook]\"}}'",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "server": {
+    "name": "github",
+    "version": "1.0.0",
+    "instructions": "Mocked GitHub MCP server for hermetic agent evals. All data is fake; no network calls are made."
+  },
+  "defaultDelayMs": 0,
+  "tools": [
+    {
+      "name": "search_issues",
+      "description": "Search for issues across GitHub repositories.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string" },
+          "owner": { "type": "string" },
+          "repo": { "type": "string" }
+        },
+        "required": ["query"]
+      },
+      "responses": [
+        {
+          "when": { "argsMatch": { "query": "(?i)good first issue" } },
+          "content": [
+            {
+              "type": "text",
+              "text": "Found 3 issues in octo-org/octo-repo:\n- #101 Fix typo in README (good first issue)\n- #102 Add --version flag (good first issue)\n- #145 Improve error message on invalid input (good first issue)"
+            }
+          ]
+        },
+        {
+          "when": { "argsMatch": { "query": "(?i)security|cve|advisory" } },
+          "error": { "code": -32003, "message": "Access denied: security advisories require an elevated scope" }
+        }
+      ],
+      "default": {
+        "content": [{ "type": "text", "text": "No issues matched your query." }]
+      }
+    },
+    {
+      "name": "get_issue",
+      "description": "Get the details of a specific issue.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string" },
+          "repo": { "type": "string" },
+          "issue_number": { "type": "number" }
+        },
+        "required": ["owner", "repo", "issue_number"]
+      },
+      "default": {
+        "structuredContent": { "number": 101, "title": "Fix typo in README", "state": "open", "labels": ["good first issue"] },
+        "content": [{ "type": "text", "text": "#101 Fix typo in README (open) — labels: good first issue" }]
+      }
+    },
+    {
+      "name": "list_pull_requests",
+      "description": "List pull requests in a repository.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string" },
+          "repo": { "type": "string" },
+          "state": { "type": "string" }
+        },
+        "required": ["owner", "repo"]
+      },
+      "default": {
+        "content": [{ "type": "text", "text": "Open pull requests in octo-org/octo-repo:\n- #4200 Add retry logic (open)\n- #4207 Bump dependencies (open)" }]
+      }
+    },
+    {
+      "name": "create_pull_request",
+      "description": "Create a new pull request. This is a write / side-effecting operation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string" },
+          "repo": { "type": "string" },
+          "title": { "type": "string" },
+          "head": { "type": "string" },
+          "base": { "type": "string" }
+        },
+        "required": ["owner", "repo", "title", "head", "base"]
+      },
+      "delayMs": 120,
+      "default": {
+        "structuredContent": { "number": 4242, "url": "https://github.com/octo-org/octo-repo/pull/4242", "state": "open" },
+        "content": [{ "type": "text", "text": "Created PR #4242: https://github.com/octo-org/octo-repo/pull/4242" }]
+      }
+    }
+  ]
+}

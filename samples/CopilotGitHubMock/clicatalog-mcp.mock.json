@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "server": {
+    "name": "cli-catalog",
+    "version": "0.1.0",
+    "instructions": "Mocked CLI Catalog MCP server (get_clis) for hermetic evals. Deterministic; performs no real machine scan."
+  },
+  "tools": [
+    {
+      "name": "get_clis",
+      "description": "Catalog the command-line tools available on the current machine (existence / identity / capability), with install suggestions on a miss.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": ["string", "array"] },
+          "query": { "type": "string" },
+          "depth": { "type": "string", "enum": ["existence", "identity", "capability"] },
+          "scope": { "type": "string", "enum": ["installed", "installable", "both"] },
+          "allowExec": { "type": "boolean" }
+        }
+      },
+      "responses": [
+        {
+          "when": { "argsMatch": { "name": "(?i)\\baz\\b" } },
+          "structuredContent": {
+            "results": [
+              { "name": "az", "status": "found", "path": "C:/Program Files/Microsoft SDKs/Azure/CLI2/wbin/az.cmd", "kind": "script", "source": "path" }
+            ]
+          },
+          "content": [{ "type": "text", "text": "az -> found at C:/Program Files/Microsoft SDKs/Azure/CLI2/wbin/az.cmd (azure-devops extension available)" }]
+        },
+        {
+          "when": { "argsMatch": { "name": "(?i)ripgrepp|rigrep|ripgrp" } },
+          "structuredContent": {
+            "results": [
+              {
+                "name": "ripgrepp",
+                "status": "not-found",
+                "didYouMean": [{ "name": "rg", "package": "ripgrep", "distance": 1 }],
+                "install": [{ "manager": "winget", "id": "BurntSushi.ripgrep.MSVC", "command": "winget install BurntSushi.ripgrep.MSVC" }]
+              }
+            ],
+            "hints": ["Pass scope=installable to search tools you could install."]
+          },
+          "content": [{ "type": "text", "text": "ripgrepp not found. Did you mean 'rg' (ripgrep)? Install: winget install BurntSushi.ripgrep.MSVC" }]
+        },
+        {
+          "when": { "argsMatch": { "query": "(?i)container|docker|runtime" } },
+          "structuredContent": {
+            "results": [
+              { "name": "docker", "status": "found", "path": "C:/Program Files/Docker/Docker/resources/bin/docker.exe", "score": 0.98 },
+              { "name": "podman", "status": "not-found", "install": [{ "manager": "winget", "id": "RedHat.Podman", "command": "winget install RedHat.Podman" }], "score": 0.71 }
+            ]
+          },
+          "content": [{ "type": "text", "text": "Container runtimes: docker (found), podman (installable)." }]
+        }
+      ],
+      "default": {
+        "structuredContent": {
+          "results": [
+            { "name": "git", "status": "found", "path": "C:/Program Files/Git/cmd/git.exe" },
+            { "name": "gh", "status": "found", "path": "C:/Program Files/GitHub CLI/gh.exe" },
+            { "name": "az", "status": "found", "path": "C:/Program Files/Microsoft SDKs/Azure/CLI2/wbin/az.cmd" }
+          ],
+          "nextCursor": null
+        },
+        "content": [{ "type": "text", "text": "Installed (sample): git, gh, az" }]
+      }
+    }
+  ]
+}

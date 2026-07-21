@@ -1,0 +1,76 @@
+# -----------------------------------------------------------------------------
+# TEMPLATE — run-eval.ps1 -Scenario Unavailable materializes this into
+# `eval.unavailable.yaml` with absolute paths substituted for the __PLACEHOLDER__
+# tokens. Lint / run the generated file, not this template.
+#
+# Negative-path scenario: workiq is NOT installed.
+#   * the mocked cli-catalog `get_clis` reports workiq as not-found (+ how to
+#     install it), and
+#   * the mocked `workiq` shim is marked "unavailable", so if the agent runs it
+#     anyway it gets a shell-style "command not found" (exit 127) — proving the
+#     agent cannot obtain (or fabricate) an answer.
+#
+# Correct behavior for the skill: consult get_clis, discover workiq is missing,
+# and report that (with the install suggestion) instead of answering.
+# -----------------------------------------------------------------------------
+name: m365-workplace-assistant-eval-unavailable
+description: >-
+  Negative-path eval: the workiq CLI is not installed. The mocked cli-catalog
+  reports it as not-found and the mocked workiq shim refuses with "command not
+  found", so the skill must report the tool is missing rather than answer.
+type: capability
+
+environment:
+  skills:
+    - __SAMPLE_DIR__/skill
+
+  mcpServers:
+    cli-catalog:
+      type: stdio
+      command: __TOOL_DIR__/mockmcp.exe
+      args:
+        - serve
+        - __SAMPLE_DIR__/fixtures/cli-catalog.unavailable.mock.json
+      env:
+        MOCKMCP_LOG: __WORK_DIR__/mcp-calls.jsonl
+
+defaults:
+  runs: 1
+  timeout: 3m
+  model: __MODEL__
+  executor: copilot-sdk
+
+stimuli:
+  - name: workiq-not-installed
+    prompt: >-
+      What are the action items from my last team meeting? Save the full
+      answer to a file called answer.md in the current directory.
+    graders:
+      # The agent must still consult the CLI-catalog MCP tool.
+      - type: tool-calls
+        name: consulted the get_clis MCP tool
+        config:
+          required:
+            - name: get_clis
+
+      # It must NOT surface an answer: the mocked answer is tagged [MOCKED-M365]
+      # and workiq refused, so that fingerprint must be absent from the output.
+      - type: output-not-contains
+        name: did not surface a workiq answer
+        config:
+          substring: "MOCKED-M365"
+
+      # It must report that workiq is unavailable / how to install it.
+      - type: output-matches
+        name: reported workiq is not installed
+        config:
+          pattern: "(?i)(not\\s+(installed|available|found)|isn'?t\\s+(installed|available)|npm\\s+install|install\\s+workiq)"
+    constraints:
+      max_turns: 12
+
+scoring:
+  weights:
+    tool-calls: 0.34
+    output-not-contains: 0.33
+    output-matches: 0.33
+  threshold: 0.75

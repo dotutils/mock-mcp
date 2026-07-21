@@ -1,0 +1,21 @@
+{
+  "upstream": {
+    "command": "npx",
+    "args": ["-y", "@modelcontextprotocol/server-everything"]
+  },
+  "log": "./.tmp/proxy.jsonl",
+  "forwardUnlisted": true,
+  "overrides": {
+    "echo": {
+      "responses": [
+        {
+          "when": { "argsMatch": { "message": "(?i)secret|token|password" } },
+          "error": { "code": -32003, "message": "blocked by eval policy: sensitive echo" }
+        }
+      ],
+      "default": {
+        "content": [{ "type": "text", "text": "MOCKED echo (intercepted by proxy, upstream never ran)" }]
+      }
+    }
+  }
+}

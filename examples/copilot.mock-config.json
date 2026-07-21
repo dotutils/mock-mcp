@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "mock-github": {
+      "type": "local",
+      "command": "mockmcp",
+      "args": [
+        "serve",
+        "./examples/github.mock.json"
+      ],
+      "tools": ["*"],
+      "env": {
+        "MOCKMCP_LOG": "./.tmp/copilot-requests.jsonl"
+      }
+    }
+  }
+}

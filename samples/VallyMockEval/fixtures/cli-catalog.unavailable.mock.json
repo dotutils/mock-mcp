@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "server": {
+    "name": "cli-catalog",
+    "version": "0.1.0",
+    "instructions": "Mocked CLI Catalog MCP server (get_clis) — 'workiq NOT installed' scenario. Deterministic; performs no real machine scan or process execution."
+  },
+  "tools": [
+    {
+      "name": "get_clis",
+      "description": "Catalog the command-line tools available on the current machine (existence / identity / capability), with install suggestions on a miss.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": ["string", "array"] },
+          "query": { "type": "string" },
+          "depth": { "type": "string", "enum": ["existence", "identity", "capability"] },
+          "scope": { "type": "string", "enum": ["installed", "installable", "both"] },
+          "allowExec": { "type": "boolean" }
+        }
+      },
+      "responses": [
+        {
+          "when": { "argsMatch": { "name": "(?i)workiq" } },
+          "structuredContent": {
+            "results": [
+              {
+                "name": "workiq",
+                "status": "not-found",
+                "didYouMean": [],
+                "install": [
+                  { "manager": "npm", "id": "workiq", "command": "npm install -g workiq" }
+                ]
+              }
+            ],
+            "hints": ["Pass scope=installable to search tools you could install."]
+          },
+          "content": [
+            { "type": "text", "text": "workiq is NOT installed on this machine. Install it with: npm install -g workiq" }
+          ]
+        },
+        {
+          "when": { "argsMatch": { "query": "(?i)microsoft 365|m365|copilot|workplace" } },
+          "structuredContent": {
+            "results": [
+              { "name": "workiq", "status": "not-found", "install": [ { "manager": "npm", "command": "npm install -g workiq" } ], "score": 0.99 }
+            ]
+          },
+          "content": [
+            { "type": "text", "text": "No Microsoft 365 Copilot CLI is installed. `workiq` is installable: npm install -g workiq" }
+          ]
+        }
+      ],
+      "default": {
+        "structuredContent": {
+          "results": [
+            { "name": "workiq", "status": "not-found", "install": [ { "manager": "npm", "command": "npm install -g workiq" } ] }
+          ],
+          "nextCursor": null
+        },
+        "content": [
+          { "type": "text", "text": "workiq (Microsoft 365 Copilot CLI) is not installed. Install: npm install -g workiq" }
+        ]
+      }
+    }
+  ]
+}

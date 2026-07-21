@@ -1,0 +1,9 @@
+{
+  "logPath": "./.tmp/workiq-calls.jsonl",
+  "unmockedExit": 127,
+  "commands": {
+    "workiq": {
+      "unavailable": true
+    }
+  }
+}

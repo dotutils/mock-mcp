@@ -1,0 +1,16 @@
+node_modules/
+.tmp/
+*.log
+
+# .NET build artifacts
+bin/
+obj/
+*.user
+
+# NuGet package output
+artifacts/
+*.nupkg
+*.snupkg
+
+# Tooling
+.vs/

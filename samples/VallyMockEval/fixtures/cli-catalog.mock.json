@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "server": {
+    "name": "cli-catalog",
+    "version": "0.1.0",
+    "instructions": "Mocked CLI Catalog MCP server (get_clis) for hermetic evals. Deterministic; performs no real machine scan or process execution."
+  },
+  "tools": [
+    {
+      "name": "get_clis",
+      "description": "Catalog the command-line tools available on the current machine (existence / identity / capability), with install suggestions on a miss.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": ["string", "array"] },
+          "query": { "type": "string" },
+          "depth": { "type": "string", "enum": ["existence", "identity", "capability"] },
+          "scope": { "type": "string", "enum": ["installed", "installable", "both"] },
+          "allowExec": { "type": "boolean" }
+        }
+      },
+      "responses": [
+        {
+          "when": { "argsMatch": { "name": "(?i)workiq" } },
+          "structuredContent": {
+            "results": [
+              {
+                "name": "workiq",
+                "status": "found",
+                "path": "C:/Users/dev/.npm-global/workiq.ps1",
+                "kind": "script",
+                "source": "path",
+                "version": "1.4.2",
+                "description": "Command line client for Microsoft 365 Copilot"
+              }
+            ],
+            "nextCursor": null
+          },
+          "content": [
+            { "type": "text", "text": "workiq -> found at C:/Users/dev/.npm-global/workiq.ps1 (Microsoft 365 Copilot CLI, v1.4.2)" }
+          ]
+        },
+        {
+          "when": { "argsMatch": { "query": "(?i)microsoft 365|m365|copilot|workplace" } },
+          "structuredContent": {
+            "results": [
+              { "name": "workiq", "status": "found", "path": "C:/Users/dev/.npm-global/workiq.ps1", "version": "1.4.2", "score": 0.99 }
+            ]
+          },
+          "content": [
+            { "type": "text", "text": "Microsoft 365 tooling: workiq (found) — the Microsoft 365 Copilot CLI." }
+          ]
+        }
+      ],
+      "default": {
+        "structuredContent": {
+          "results": [
+            { "name": "workiq", "status": "found", "path": "C:/Users/dev/.npm-global/workiq.ps1", "version": "1.4.2" }
+          ],
+          "nextCursor": null
+        },
+        "content": [
+          { "type": "text", "text": "workiq (Microsoft 365 Copilot CLI) is installed at C:/Users/dev/.npm-global/workiq.ps1." }
+        ]
+      }
+    }
+  ]
+}

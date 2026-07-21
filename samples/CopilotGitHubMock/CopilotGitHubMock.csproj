@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>CopilotGitHubMock</AssemblyName>
+    <RootNamespace>CopilotGitHubMock</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MockMcp.Core\MockMcp.Core.csproj" />
+    <ProjectReference Include="..\..\src\MockMcp.CliShim\MockMcp.CliShim.csproj" />
+    <ProjectReference Include="..\..\src\MockMcp.Assertions\MockMcp.Assertions.csproj" />
+    <!-- Build-only: ensures the mock server executable exists before the sample runs. -->
+    <ProjectReference Include="..\..\src\MockMcp.Server\MockMcp.Server.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="github-mcp.mock.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="gh.mock.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="clicatalog-mcp.mock.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

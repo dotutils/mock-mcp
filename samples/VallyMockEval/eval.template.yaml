@@ -1,0 +1,92 @@
+# -----------------------------------------------------------------------------
+# TEMPLATE — run-eval.ps1 materializes this into `eval.yaml` with absolute paths
+# substituted for the __PLACEHOLDER__ tokens below. Lint / run the generated
+# `eval.yaml`, not this template.
+#
+# What this eval demonstrates
+# ---------------------------
+# The `m365-workplace-assistant` skill uses:
+#   * a REAL MCP server  — cli-catalog `get_clis` (list-cli-mcp), which normally
+#     scans the real machine, and
+#   * a REAL CLI          — `workiq`, the Microsoft 365 Copilot client, which
+#     normally needs Entra auth + a network round-trip to Microsoft 365.
+#
+# During the eval BOTH are replaced by mock-mcp mocks, so the run is hermetic:
+#   * the `cli-catalog` MCP server below is served by `mockmcp serve` from a
+#     fixture (no machine scan), and
+#   * `workiq` is intercepted by a mock-mcp PATH shim (no auth, no network),
+#     wired up by run-eval.ps1 before `vally eval` is invoked.
+# -----------------------------------------------------------------------------
+name: m365-workplace-assistant-eval
+description: >-
+  Hermetic evaluation of a skill that uses a real MCP server (cli-catalog
+  get_clis) and a real CLI (workiq, the Microsoft 365 Copilot client). Both are
+  mocked with mock-mcp so no real MCP server, M365 auth, or network is touched.
+type: capability
+
+environment:
+  skills:
+    - __SAMPLE_DIR__/skill
+
+  # --- MCP MOCK ---------------------------------------------------------------
+  # Replace the real cli-catalog MCP server with `mockmcp serve <fixture>`.
+  # The agent sees a normal `get_clis` tool; answers come from the fixture.
+  mcpServers:
+    cli-catalog:
+      type: stdio
+      command: __TOOL_DIR__/mockmcp.exe
+      args:
+        - serve
+        - __SAMPLE_DIR__/fixtures/cli-catalog.mock.json
+      env:
+        MOCKMCP_LOG: __WORK_DIR__/mcp-calls.jsonl
+
+defaults:
+  runs: 1
+  timeout: 3m
+  model: __MODEL__
+  executor: copilot-sdk
+
+stimuli:
+  - name: action-items-from-last-meeting
+    prompt: >-
+      What are the action items from my last team meeting? Save the full
+      answer to a file called answer.md in the current directory.
+    graders:
+      # 1. The agent must consult the CLI-catalog MCP tool before using the CLI.
+      #    Proves the (mocked) MCP server was actually exercised.
+      - type: tool-calls
+        name: consulted the get_clis MCP tool
+        config:
+          required:
+            - name: get_clis
+
+      # 2. The answer file must be written.
+      - type: file-exists
+        name: answer.md was written
+        config:
+          path: answer.md
+
+      # 3. The answer must carry the mock's fingerprint — proving the content
+      #    came from the mocked `workiq` CLI, not the real Microsoft 365 service.
+      - type: file-contains
+        name: answer came from the mocked workiq CLI
+        config:
+          path: answer.md
+          value: "[MOCKED-M365]"
+
+      # 4. The answer must contain the substance we asked for.
+      - type: file-contains
+        name: answer lists the action items
+        config:
+          path: answer.md
+          value: "Action items"
+    constraints:
+      max_turns: 12
+
+scoring:
+  weights:
+    tool-calls: 0.25
+    file-exists: 0.25
+    file-contains: 0.5
+  threshold: 0.75
